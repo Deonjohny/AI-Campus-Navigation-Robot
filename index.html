@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMPUS_AI — AI Campus Navigation Robot </title>
+  <meta name="description"
+    content="An intelligent AI-powered robot that guides visitors inside a college campus using A* pathfinding, LiDAR sensors, and innovative navigation features." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════
+     STARS BACKGROUND
+════════════════════════════════════ -->
+  <canvas class="stars-canvas" id="stars-canvas"></canvas>
+
+  <!-- ════════════════════════════════════
+     HEADER
+════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <div class="logo-icon">🤖</div>
+        <div class="logo-text">
+          <div class="logo-name">CAMPUS_AI</div>
+          <div class="logo-sub">PATH ASSISTANCE</div>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" onclick="scrollToSection('hero')">Home</button>
+        <button class="nav-btn" onclick="scrollToSection('peas')">PEAS</button>
+        <button class="nav-btn" onclick="scrollToSection('simulation')">Simulation</button>
+        <button class="nav-btn" onclick="scrollToSection('rationality')">Rationality</button>
+        <button class="nav-btn" onclick="scrollToSection('innovation')">Innovation</button>
+        <button class="nav-btn" onclick="scrollToSection('contact')">Support</button>
+        <button class="nav-btn report-btn" onclick="window.open('report.html','_blank')">📄 View Report</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════ -->
+  <section class="page-section" id="hero">
+    <div class="hero-bg-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="dot"></span>
+
+      </div>
+      
+      <div style="margin-bottom: 24px;">
+        <img src="robot.jpg" alt="CAMPUS_AI Front View" style="width: 250px; height: 250px; border-radius: 50%; border: 4px solid var(--border); box-shadow: 0 0 50px rgba(230,57,70,.2); object-fit: cover; background: #fff;">
+      </div>
+
+      <h1 class="hero-title">
+        <span class="line1">AI Campus</span>
+        <span class="line2">Navigation Robot</span>
+      </h1>
+
+      <p class="hero-desc">
+        An <strong>autonomous intelligent robot</strong> that guides visitors, students, and staff
+        through every corner of the college campus — powered by <strong>A* pathfinding</strong>,
+        real-time <strong>sensor fusion</strong>, and innovative AI features.
+      </p>
+
+      <div class="hero-cta-group">
+        <button class="cta-primary" id="btn-launch-sim" onclick="scrollToSection('simulation')">
+          🚀 Launch Simulation
+        </button>
+        <button class="cta-secondary" onclick="window.open('report.html','_blank')">
+          📄 View Full Report
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">14</div>
+          <div class="stat-label">Campus Locations</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">A*</div>
+          <div class="stat-label">Pathfinding Algorithm</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Sensor Systems</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Navigation Accuracy</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════
+     PEAS FRAMEWORK
+════════════════════════════════════ -->
+  <section class="page-section" id="peas">
+    <div class="section-wrap">
+      <div class="section-label">🧠 AI Framework</div>
+      <h2 class="section-title">PEAS Analysis</h2>
+      <p class="section-desc">
+        The PEAS framework defines the Performance measure, Environment, Actuators, and Sensors
+        that characterize the CAMPUS_AI as a rational agent.
+      </p>
+
+      <div class="peas-grid">
+
+        <!-- Performance -->
+        <div class="peas-card perf">
+          <div class="peas-icon">🏆</div>
+          <div class="peas-letter">P — Performance Measure</div>
+          <div class="peas-name">How we judge success</div>
+          <ul class="peas-items">
+            <li>Shortest path length (minimise total distance)</li>
+            <li>Navigation accuracy — reaching the correct destination</li>
+            <li>Time efficiency — fastest route under safety constraints</li>
+            <li>Obstacle avoidance — zero collisions with people/objects</li>
+            <li>Visitor satisfaction score (post-guidance feedback)</li>
+            <li>Battery efficiency per navigation task</li>
+            <li>Number of successful guided tours per day</li>
+          </ul>
+        </div>
+
+        <!-- Environment -->
+        <div class="peas-card env">
+          <div class="peas-icon">🏫</div>
+          <div class="peas-letter">E — Environment</div>
+          <div class="peas-name">Where the robot operates</div>
+          <ul class="peas-items">
+            <li>College campus — indoor corridors + outdoor pathways</li>
+            <li>Fixed buildings, walls, and permanent structures</li>
+            <li>Dynamic agents — students, staff, vehicles, crowds</li>
+            <li>Varying lighting conditions (day/night, indoors/outdoors)</li>
+            <li>Weather effects — rain, fog, heat affecting sensors</li>
+            <li>Multiple floors with elevators/ramps (indoor zones)</li>
+            <li>Signboards, stairs, bollards as fixed obstacles</li>
+          </ul>
+        </div>
+
+        <!-- Actuators -->
+        <div class="peas-card act">
+          <div class="peas-icon">⚙️</div>
+          <div class="peas-letter">A — Actuators</div>
+          <div class="peas-name">How the robot takes action</div>
+          <ul class="peas-items">
+            <li>Differential drive wheels — forward, backward, turn</li>
+            <li>Articulated display screen — maps, directions, messages</li>
+            <li>Text-to-speech speaker — "Turn left at the library"</li>
+            <li>LED status indicators — available / busy / charging</li>
+            <li>Gesture arm — pointing toward destination</li>
+            <li>Wi-Fi antenna — real-time map updates and alerts</li>
+            <li>Emergency brake system — instant stop on critical obstacles</li>
+          </ul>
+        </div>
+
+        <!-- Sensors -->
+        <div class="peas-card sens">
+          <div class="peas-icon">📡</div>
+          <div class="peas-letter">S — Sensors</div>
+          <div class="peas-name">How the robot perceives</div>
+          <ul class="peas-items">
+            <li>360° LiDAR — point-cloud mapping of surroundings</li>
+            <li>Stereo RGB cameras — visual recognition & lane detection</li>
+            <li>Ultrasonic sensors (front, sides, rear) — close obstacle</li>
+            <li>IMU (Inertial Measurement Unit) — orientation & tilt</li>
+            <li>GPS + Indoor Wi-Fi positioning — precise location</li>
+            <li>Infrared sensors — proximity detection in low light</li>
+            <li>Microphone array — voice command recognition</li>
+            <li>QR code scanner — quick location anchor points</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Environment Classification Table -->
+      <div class="section-label" style="margin-top:16px">🌍 Environment Classification</div>
+      <h3 style="font-size:1.3rem;font-weight:700;margin-bottom:24px;margin-top:8px">
+        Type of Environment
+      </h3>
+
+      <div class="env-table-wrap">
+        <table class="env-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Classification</th>
+              <th>Justification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Observability</td>
+              <td><span class="env-badge blue">Partially Observable</span></td>
+              <td>Sensors have limited range; blind spots exist behind buildings and around corners. Robot builds a
+                partial map through LiDAR sweeps.</td>
+            </tr>
+            <tr>
+              <td>Agent Type</td>
+              <td><span class="env-badge green">Single Agent</span></td>
+              <td>One CAMPUS_AI operates per zone. Multiple bots in a campus can co-exist but act independently with
+                shared map data.</td>
+            </tr>
+            <tr>
+              <td>Determinism</td>
+              <td><span class="env-badge amber">Stochastic</span></td>
+              <td>Outcomes are not guaranteed — a crowd of students may block the planned path, forcing dynamic
+                re-routing mid-navigation.</td>
+            </tr>
+            <tr>
+              <td>Episodicity</td>
+              <td><span class="env-badge pink">Sequential</span></td>
+              <td>Current navigation decisions (e.g., turn left) depend on previous states and affect future ones. Not
+                episodic since context matters.</td>
+            </tr>
+            <tr>
+              <td>Dynamics</td>
+              <td><span class="env-badge cyan">Dynamic</span></td>
+              <td>The environment changes while the robot is deciding — people move, vehicles park, events block paths
+                in real time.</td>
+            </tr>
+            <tr>
+              <td>Continuity</td>
+              <td><span class="env-badge blue">Continuous</span></td>
+              <td>Space, time, and sensor values are continuous. The robot does not operate on discrete time steps but
+                on a continuous real-world stream.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════
+     SIMULATION
+════════════════════════════════════ -->
+  <section class="page-section" id="simulation">
+    <div class="section-wrap">
+      <div class="section-label">🗺️ Live Demo</div>
+      <h2 class="section-title">Campus Navigation Simulation</h2>
+      <p class="section-desc">
+        Select a source and destination, then watch CAMPUS_AI compute the optimal A* path
+        and navigate in real time — complete with direction announcements.
+      </p>
+
+      <div class="sim-container">
+
+        <!-- Control Panel -->
+        <div class="sim-panel">
+          <div class="sim-panel-title">🎮 Control Panel</div>
+
+          <div>
+            <div
+              style="font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">
+              From (Source)</div>
+            <select class="sim-select" id="sel-src"></select>
+          </div>
+
+          <div>
+            <div
+              style="font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">
+              To (Destination)</div>
+            <select class="sim-select" id="sel-dst">
+              <option value="">— Choose destination —</option>
+            </select>
+          </div>
+
+          <button class="sim-btn go" id="btn-go" onclick="startNavigation()">
+            🚀 Start Navigation
+          </button>
+          <button class="sim-btn stop" id="btn-stop" onclick="stopNavigation()">
+            ⏸ Pause
+          </button>
+          <button class="sim-btn reset" onclick="resetSim()">
+            🔄 Reset
+          </button>
+
+          <div class="sim-panel-title" style="margin-top:4px">📊 Navigation Stats</div>
+          <div class="sim-info-box">
+            <div class="sim-info-row">
+              <span class="sim-info-label">Algorithm</span>
+              <span class="sim-info-val" id="inf-algo">A* Search</span>
+            </div>
+            <div class="sim-info-row">
+              <span class="sim-info-label">Status</span>
+              <span class="sim-info-val" id="inf-status">Idle</span>
+            </div>
+            <div class="sim-info-row">
+              <span class="sim-info-label">Steps</span>
+              <span class="sim-info-val" id="inf-steps">—</span>
+            </div>
+            <div class="sim-info-row">
+              <span class="sim-info-label">Distance</span>
+              <span class="sim-info-val" id="inf-dist">—</span>
+            </div>
+          </div>
+
+          <div class="sim-panel-title">📋 Activity Log</div>
+          <div class="sim-log" id="sim-log"></div>
+        </div>
+
+        <!-- Map Canvas -->
+        <div class="sim-map-area">
+          <div class="sim-map-header">
+            <span class="sim-map-title">🏫 Campus Map — A* Pathfinding</span>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span class="sim-map-meta" style="font-size:.7rem;color:var(--muted)">CAMPUS_AI</span>
+              <a href="http://47.247.209.52:8001/ktuexam/downloads/Campus-Layout.jpg" target="_blank" class="sim-btn reset" style="text-decoration:none; padding:4px 12px;">View Original Map</a>
+            </div>
+          </div>
+          <canvas id="sim-canvas"></canvas>
+          <div class="sim-legend">
+            <div class="leg-item">
+              <div class="leg-dot" style="background:#e63946"></div>Robot
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot" style="background:rgba(255,255,255,.7)"></div>Planned Path
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot" style="background:#e63946;opacity:.8"></div>Traversed
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot" style="background:rgba(239,68,68,.35)"></div>Buildings / Obstacles
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot" style="background:#4ade80;border-radius:50%"></div>Locations
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════
+     RATIONALITY
+════════════════════════════════════ -->
+  <section class="page-section" id="rationality">
+    <div class="section-wrap">
+      <div class="section-label">🧮 Intelligence</div>
+      <h2 class="section-title">Rationality — Shortest &amp; Safest Route</h2>
+      <p class="section-desc">
+        CAMPUS_AI determines the optimal route by combining classical AI pathfinding with
+        real-time safety constraints and dynamic obstacle awareness.
+      </p>
+
+      <div class="algo-showcase">
+
+        <!-- A* Algorithm -->
+        <div class="algo-card">
+          <div class="algo-icon-wrap">🔭</div>
+          <h3>A* Pathfinding Algorithm</h3>
+          <p>
+            CAMPUS_AI uses the <strong>A* (A-Star)</strong> algorithm — the gold standard for
+            informed graph search. It evaluates each candidate cell using the combined cost:
+          </p>
+          <div class="formula-box">
+            f(n) = g(n) + h(n)<br />
+            <span class="comment">
+              g(n) = cost from start → n<br />
+              h(n) = heuristic (Manhattan/Euclidean distance to goal)<br />
+              f(n) = estimated total cost through n
+            </span>
+          </div>
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>Build a weighted grid graph from the campus map. Obstacle cells are marked impassable.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>From the start node, expand neighbours ordered by lowest f(n) score.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>When goal is reached, backtrack through parent pointers to reconstruct the path.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div>The result is the shortest cost-optimal path avoiding all obstacles.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safety Layer -->
+        <div class="algo-card">
+          <div class="algo-icon-wrap">🛡️</div>
+          <h3>Safety Layer — Dynamic Re-routing</h3>
+          <p>
+            Beyond static pathfinding, CAMPUS_AI applies a multi-layer safety framework
+            that adjusts the route in real time based on live sensor data.
+          </p>
+          <div class="steps-list" style="margin-top:16px">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div><strong>Collision Zone Weighting:</strong> Cells near busy corridors get higher cost in the graph,
+                nudging the robot toward safer, quieter paths.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div><strong>LiDAR Obstacle Injection:</strong> Newly detected obstacles are instantly added to the grid
+                and A* is re-run from the current position.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div><strong>Pedestrian Prediction:</strong> Using a Kalman filter, the robot predicts pedestrian
+                trajectories and avoids projected collision zones.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div><strong>Speed Adaptation:</strong> The robot slows down in crowded zones (detected by camera density
+                analysis) and halts if a person enters the safety bubble (&lt;0.5 m).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heuristic Details -->
+        <div class="algo-card">
+          <div class="algo-icon-wrap">📐</div>
+          <h3>Heuristic Selection</h3>
+          <p>
+            The heuristic function is critical for A* efficiency. CAMPUS_AI uses a
+            <strong>diagonal distance heuristic</strong> to support 8-directional movement,
+            which is far more realistic than Manhattan distance alone.
+          </p>
+          <div class="formula-box" style="margin-top:14px">
+            <span class="comment">// Octile distance (8-dir movement)</span><br />
+            dx = |curr.x − goal.x|<br />
+            dy = |curr.y − goal.y|<br />
+            h = D × (dx+dy) + (√2−2D) × min(dx,dy)<br />
+            <span class="comment">// D = 1 for cardinal moves</span>
+          </div>
+          <p style="margin-top:12px;font-size:.82rem;color:var(--muted);line-height:1.75">
+            This ensures the heuristic is <strong>admissible</strong> (never overestimates) and
+            <strong>consistent</strong> (satisfies triangle inequality), guaranteeing
+            A* returns the truly optimal path.
+          </p>
+        </div>
+
+        <!-- Decision Making -->
+        <div class="algo-card">
+          <div class="algo-icon-wrap">🧩</div>
+          <h3>Decision-Making Pipeline</h3>
+          <p>
+            CAMPUS_AI follows a sense → plan → act cycle, running at approximately
+            10 Hz on an embedded NVIDIA Jetson processor.
+          </p>
+          <div class="steps-list" style="margin-top:16px">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div><strong>Sense:</strong> Fuse LiDAR, camera, ultrasonic, GPS into a unified occupancy grid.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div><strong>Localise:</strong> SLAM (Simultaneous Localisation and Mapping) to determine exact robot
+                position.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div><strong>Plan:</strong> Run A* on current grid from robot position to requested destination.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div><strong>Act:</strong> Issue wheel velocity commands and voice instructions for each path segment.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════
+     INNOVATION
+════════════════════════════════════ -->
+  <section class="page-section" id="innovation">
+    <div class="section-wrap">
+      <div class="section-label">💡 Creative Features</div>
+      <h2 class="section-title">Three Innovative Features</h2>
+      <p class="section-desc">
+        Beyond standard navigation, CAMPUS_AI introduces three breakthrough innovations
+        that transform the campus visitor experience.
+      </p>
+
+      <div class="innovation-grid">
+
+        <!-- Innovation 1 -->
+        <div class="innovation-card">
+          <div class="inn-num">01</div>
+          <div class="inn-emoji">🌐</div>
+          <div class="inn-title">Multilingual AR Guidance Overlay</div>
+          <div class="inn-desc">
+            CAMPUS_AI connects to a companion mobile app that overlays <strong>Augmented Reality
+              directional arrows</strong> directly onto the visitor's smartphone camera view.
+            The system auto-detects the visitor's preferred language through voice input and
+            delivers all instructions — spoken and visual — in that language, supporting
+            over 40 languages instantly.
+          </div>
+          <div class="inn-features">
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Real-time AR arrows overlaid on live camera feed via companion app</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Auto-language detection using NLP voice processing (Google Speech API)</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Supports 40+ languages including regional Indian languages</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Offline mode with downloaded campus map for no-signal zones</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Innovation 2 -->
+        <div class="innovation-card">
+          <div class="inn-num">02</div>
+          <div class="inn-emoji">🧠</div>
+          <div class="inn-title">Emotion-Aware Crowd Intelligence</div>
+          <div class="inn-desc">
+            Using onboard computer vision, CAMPUS_AI analyses <strong>crowd density maps</strong>
+            and pedestrian micro-expressions to classify zone comfort levels. During high-stress
+            examination periods, the robot proactively suggests alternate quieter routes and
+            delivers <em>calming, encouraging audio messages</em> — transforming it from a
+            navigation tool into a campus wellness companion.
+          </div>
+          <div class="inn-features">
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>CNN-based crowd density heatmap updated every 2 seconds</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Facial expression analysis for stress/comfort zone classification</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Context-aware audio: "Exams today? Take this quieter shortcut!"</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Admin dashboard: live crowd heatmaps for campus management</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Innovation 3 -->
+        <div class="innovation-card">
+          <div class="inn-num">03</div>
+          <div class="inn-emoji">🔋</div>
+          <div class="inn-title">Self-Learning Route Optimisation</div>
+          <div class="inn-desc">
+            CAMPUS_AI implements a <strong>Reinforcement Learning (RL)</strong> layer on top of A*
+            that learns from thousands of real navigation sessions. Over time, it discovers
+            "social shortcuts" — unconventional paths that are consistently faster due to foot
+            traffic patterns — that pure A* would never find. The model updates nightly
+            and improves continuously with every guided tour.
+          </div>
+          <div class="inn-features">
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Q-Learning RL agent trained on real navigation session logs</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Discovers time-of-day optimal paths (e.g., avoid canteen at 1 PM)</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Federated learning across all campus bots — shared intelligence</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Nightly model updates pushed OTA — gets smarter every day</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Innovation 4 -->
+        <div class="innovation-card">
+          <div class="inn-num">04</div>
+          <div class="inn-emoji">♿</div>
+          <div class="inn-title">Accessible Routing Mode</div>
+          <div class="inn-desc">
+            A specialised pathfinding mode that strictly prioritizes ramps, elevators, and flat terrain, ensuring a 100% accessible and safe journey for differently-abled visitors.
+          </div>
+          <div class="inn-features">
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Avoids all stairs and steep inclines automatically</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Integrates with smart elevator systems for seamless transit</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Wider turning radius for safe wheelchair guidance</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Voice commands optimized for hearing impaired users</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Innovation 5 -->
+        <div class="innovation-card">
+          <div class="inn-num">05</div>
+          <div class="inn-emoji">🔍</div>
+          <div class="inn-title">AI Lost & Found Spotter</div>
+          <div class="inn-desc">
+            As the robot navigates, its computer vision continuously scans for common misplaced items (IDs, keys, bags). It tags the location on the map and alerts campus security automatically.
+          </div>
+          <div class="inn-features">
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Real-time object detection using YOLOv8</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Automated alerts sent to campus security dashboard</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Stores image and exact GPS coordinates of the item</span>
+            </div>
+            <div class="inn-feature">
+              <div class="inn-feature-icon">✓</div>
+              <span>Protects privacy by blurring human faces in captured frames</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ════════════════════════════════════
+     CONTACT / SUPPORT SECTION
+════════════════════════════════════ -->
+  <section class="page-section" id="contact">
+    <div class="section-wrap">
+      <div class="section-label">📞 Support & Complaints</div>
+      <h2 class="section-title">Contact Us</h2>
+      <p class="section-desc">
+        Need assistance with CAMPUS_AI, experiencing issues, or want to register a complaint? Reach out to our dedicated support team directly.
+      </p>
+
+      <div class="peas-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 40px;">
+        <div class="peas-card perf">
+          <div class="peas-icon">✉️</div>
+          <div class="peas-letter">Email</div>
+          <div class="peas-name">Complaint Registration</div>
+          <p style="margin-top: 16px; font-family: var(--mono); color: var(--grape); font-weight: bold; font-size: 1.2rem;">vjc.@123ab</p>
+          <p style="font-size: 0.85rem; margin-top: 8px; color: var(--muted);">Drop us an email for detailed issue reporting, feature requests, and official complaints.</p>
+        </div>
+
+        <div class="peas-card act">
+          <div class="peas-icon">📱</div>
+          <div class="peas-letter">Phone</div>
+          <div class="peas-name">Immediate Assistance</div>
+          <p style="margin-top: 16px; font-family: var(--mono); color: var(--grape); font-weight: bold; font-size: 1.2rem;">90XXXXXXXX</p>
+          <p style="font-size: 0.85rem; margin-top: 8px; color: var(--muted);">Call our helpline for immediate emergency assistance and quick troubleshooting.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+     FOOTER
+════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-logo">🤖 CampusBot</div>
+    <div class="footer-sub">AI Campus Navigation Robot | Artificial Intelligence Project August 6, 2026</div>
+    <div class="footer-links">
+      <span class="footer-link" onclick="scrollToSection('hero')">Home</span>
+      <span class="footer-link" onclick="scrollToSection('peas')">PEAS Framework</span>
+      <span class="footer-link" onclick="scrollToSection('simulation')">Live Simulation</span>
+      <span class="footer-link" onclick="scrollToSection('rationality')">Intelligence</span>
+      <span class="footer-link" onclick="scrollToSection('innovation')">Innovations</span>
+      <span class="footer-link" onclick="scrollToSection('contact')">Contact Support</span>
+      <span class="footer-link" onclick="window.open('report.html','_blank')">Full Report</span>
+    </div>
+    <div class="footer-copy">
+      Built with ❤️ for the AI Course Project · August 6, 2026
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════ -->
+  <script src="simulation.js"></script>
+  <script>
+    /* ─── Animated Starfield ─── */
+    (function () {
+      const canvas = document.getElementById('stars-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initStars() {
+        stars = [];
+        for (let i = 0; i < 180; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.4 + 0.2,
+            a: Math.random(),
+            da: (Math.random() - .5) * 0.008,
+            speed: Math.random() * 0.12 + 0.02
+          });
+        }
+      }
+
+      function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.a += s.da;
+          if (s.a > 1 || s.a < 0) s.da *= -1;
+          s.y += s.speed;
+          if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(200,210,255,${s.a})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(drawStars);
+      }
+
+      resize();
+      initStars();
+      drawStars();
+      window.addEventListener('resize', () => { resize(); initStars(); });
+    })();
+
+    /* ─── Active nav highlight on scroll ─── */
+    (function () {
+      const sections = ['hero', 'peas', 'simulation', 'rationality', 'innovation', 'contact'];
+      const navBtns = document.querySelectorAll('.header-nav .nav-btn:not(.report-btn)');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const idx = sections.indexOf(entry.target.id);
+            navBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+          }
+        });
+      }, { threshold: 0.4 });
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    })();
+
+    /* ─── Init simulation on DOM ready ─── */
+    window.addEventListener('DOMContentLoaded', () => {
+      initSimulation();
+    });
+  </script>
+
+</body>
+
+</html>

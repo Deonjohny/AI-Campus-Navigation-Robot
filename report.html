@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Campus Navigation Robot — Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ══ SCREEN + PRINT ══ */
+    :root {
+      --primary: #4f46e5;
+      --accent:  #059669;
+      --cyan:    #0891b2;
+      --amber:   #d97706;
+      --pink:    #be185d;
+      --bg:      #ffffff;
+      --surface: #f8f9ff;
+      --surface2: #eff6ff;
+      --border:  #dde3f8;
+      --txt:     #1a1d2e;
+      --muted:   #5a6280;
+      --font:    'Inter', sans-serif;
+      --mono:    'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+    body {
+      font-family: var(--font);
+      background: #e8eaf6;
+      color: var(--txt);
+      line-height: 1.65;
+    }
+
+    /* ═══ PRINT BAR (screen only) ═══ */
+    .print-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 28px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.25);
+    }
+    .print-bar-left { color: #fff; font-size: .82rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .print-bar-left span { opacity: .75; }
+    .print-bar-actions { display: flex; gap: 10px; }
+    .pb-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all .2s;
+    }
+    .pb-btn.pdf   { background: #fff; color: var(--primary); }
+    .pb-btn.pdf:hover { background: #ede9fe; }
+    .pb-btn.back  { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+    .pb-btn.back:hover { background: rgba(255,255,255,.25); }
+
+    @media print {
+      .print-bar { display: none !important; }
+      body { background: #fff; font-size: 11pt; }
+      .page-break { page-break-before: always; }
+      .avoid-break { page-break-inside: avoid; }
+    }
+
+    /* ═══ PAPER WRAPPER ═══ */
+    .paper {
+      max-width: 820px;
+      margin: 64px auto 48px;
+      background: var(--bg);
+      box-shadow: 0 4px 40px rgba(0,0,0,.15);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    /* ═══ COVER PAGE ═══ */
+    .cover {
+      background: linear-gradient(145deg, #2e3192 0%, #4f46e5 45%, #0891b2 100%);
+      color: #fff;
+      padding: 60px 60px 52px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+      top: -100px; right: -80px;
+    }
+    .cover::after {
+      content: '';
+      position: absolute;
+      width: 250px; height: 250px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.04);
+      bottom: -60px; left: 40px;
+    }
+    .cover-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 50px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .cover-robot { font-size: 4rem; margin-bottom: 16px; position: relative; }
+    .cover-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cover-subtitle {
+      font-size: 1.1rem;
+      opacity: .8;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      position: relative;
+    }
+    .meta-item { opacity: .85; }
+    .meta-label { font-size: .65rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: .65; margin-bottom: 2px; }
+    .meta-val { font-size: .88rem; font-weight: 600; }
+
+    /* ═══ BODY CONTENT ═══ */
+    .report-body { padding: 52px 60px; }
+
+    /* ═══ SECTIONS ═══ */
+    .rpt-section { margin-bottom: 48px; }
+    .rpt-section:last-child { margin-bottom: 0; }
+
+    .sec-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    .sec-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sec-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--txt);
+    }
+
+    /* ─── PEAS CARDS ─── */
+    .peas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .peas-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .peas-card-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .peas-card.P .peas-card-header { background: #ede9fe; border-bottom: 2px solid #7c3aed; }
+    .peas-card.E .peas-card-header { background: #dcfce7; border-bottom: 2px solid #16a34a; }
+    .peas-card.A .peas-card-header { background: #fef3c7; border-bottom: 2px solid #d97706; }
+    .peas-card.S .peas-card-header { background: #fce7f3; border-bottom: 2px solid #be185d; }
+    .peas-header-letter {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: .9rem;
+      flex-shrink: 0;
+    }
+    .peas-card.P .peas-header-letter { background: #7c3aed; color: #fff; }
+    .peas-card.E .peas-header-letter { background: #16a34a; color: #fff; }
+    .peas-card.A .peas-header-letter { background: #d97706; color: #fff; }
+    .peas-card.S .peas-header-letter { background: #be185d; color: #fff; }
+    .peas-header-text { font-weight: 800; font-size: .88rem; }
+    .peas-card-body { padding: 14px 16px; }
+    .peas-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .peas-list li {
+      font-size: .78rem;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      line-height: 1.55;
+    }
+    .peas-list li::before { content: '▸'; flex-shrink: 0; color: var(--primary); margin-top: 2px; }
+
+    /* ─── ENV TABLE ─── */
+    .rpt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .rpt-table thead { background: #ede9fe; }
+    .rpt-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      font-size: .7rem;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+    }
+    .rpt-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: top;
+    }
+    .rpt-table td:first-child { font-weight: 700; color: var(--txt); }
+    .rpt-table tr:last-child td { border-bottom: none; }
+    .rpt-table tr:nth-child(even) td { background: var(--surface); }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 50px;
+      font-size: .68rem;
+      font-weight: 700;
+      border: 1px solid;
+    }
+    .badge.blue   { color: var(--primary);  border-color: #a5b4fc; background: #ede9fe; }
+    .badge.green  { color: #15803d;         border-color: #86efac; background: #dcfce7; }
+    .badge.amber  { color: #92400e;         border-color: #fcd34d; background: #fef3c7; }
+    .badge.pink   { color: var(--pink);     border-color: #f9a8d4; background: #fce7f3; }
+    .badge.cyan   { color: var(--cyan);     border-color: #7dd3fc; background: #e0f2fe; }
+
+    /* ─── ALGO CARDS ─── */
+    .algo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .algo-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--surface);
+    }
+    .algo-card h4 {
+      font-size: .9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .algo-card p { font-size: .78rem; color: var(--muted); line-height: 1.7; }
+    .formula {
+      background: #1e1e2e;
+      color: #a5b4fc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: .74rem;
+      margin: 10px 0;
+      line-height: 1.7;
+    }
+    .formula .c { color: #6b7280; }
+    .formula .k { color: #f472b6; }
+
+    /* ─── INNOVATION CARDS ─── */
+    .inn-cards { display: flex; flex-direction: column; gap: 20px; }
+    .inn-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .inn-card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, var(--surface2), var(--bg));
+      border-bottom: 1px solid var(--border);
+    }
+    .inn-card-num {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: .85rem;
+      flex-shrink: 0;
+    }
+    .inn-card-title { font-weight: 800; font-size: .95rem; }
+    .inn-card-body { padding: 16px 18px; }
+    .inn-card-body p { font-size: .78rem; color: var(--muted); line-height: 1.75; margin-bottom: 10px; }
+    .inn-card-body ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .inn-card-body ul li {
+      font-size: .76rem; color: var(--muted);
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .inn-card-body ul li::before { content: '◆'; color: var(--primary); font-size: .55rem; margin-top: 4px; flex-shrink: 0; }
+
+    /* ─── STEP LIST ─── */
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .step-circle {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ─── INFO BOX ─── */
+    .info-box {
+      border-left: 3px solid var(--primary);
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .info-box strong { color: var(--txt); }
+
+    /* ─── TWO COL ─── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    /* ─── CONCLUSION BOX ─── */
+    .conclusion-box {
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      color: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+    }
+    .conclusion-box h3 { font-size: 1.1rem; margin-bottom: 10px; }
+    .conclusion-box p  { font-size: .82rem; opacity: .9; line-height: 1.75; }
+
+    /* ─── PRINT ─── */
+    @media print {
+      .paper { box-shadow: none; margin: 0; max-width: 100%; }
+      .report-body { padding: 40px 48px; }
+      .cover { padding: 48px; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ PRINT BAR ══ -->
+<div class="print-bar">
+  <div class="print-bar-left">
+    📄 AI Campus Navigation Robot Report
+    <span>AI Project August 6, 2026</span>
+  </div>
+  <div class="print-bar-actions">
+    <button class="pb-btn back" onclick="window.close()">← Back to Site</button>
+    <button class="pb-btn pdf" onclick="window.print()">🖨️ Save as PDF</button>
+  </div>
+</div>
+
+<!-- ══ PAPER ══ -->
+<div class="paper">
+
+  <!-- ══ COVER ══ -->
+  <div class="cover">
+    <div class="cover-badge">Artificial Intelligence Project August 6, 2026</div>
+    <div class="cover-robot">🤖</div>
+    <div class="cover-title">AI Campus Navigation Robot</div>
+    <div class="cover-subtitle">CAMPUS_AI — Intelligent Autonomous Guidance System</div>
+    <div class="cover-meta">
+      <div class="meta-item">
+        <div class="meta-label">Team</div>
+        <div class="meta-val">CAMPUS_AI Developers</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Subject</div>
+        <div class="meta-val">Artificial Intelligence</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Report Type</div>
+        <div class="meta-val">Design & Analysis Report</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Date</div>
+        <div class="meta-val">August 6, 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BODY ══ -->
+  <div class="report-body">
+
+    <!-- ── ABSTRACT ── -->
+    <div class="rpt-section">
+      <div class="sec-header">
+        <div class="sec-num">0</div>
+        <div class="sec-title">Abstract</div>
+      </div>
+      <div class="info-box">
+        This report presents the design and analysis of <strong>CAMPUS_AI</strong> — an intelligent autonomous robot
+        designed to navigate and guide visitors within a college campus environment. The robot is modelled as a
+        rational AI agent using the PEAS framework, operates in a dynamic, partially observable environment,
+        and uses the <strong>A* (A-Star) pathfinding algorithm</strong> to compute shortest safe routes. Three
+        innovative features — Multilingual AR Guidance, Emotion-Aware Crowd Intelligence, and Self-Learning
+        Route Optimisation — are proposed to enhance the system beyond basic navigation.
+      </div>
+    </div>
+
+    <!-- ── SECTION 1: PEAS ── -->
+    <div class="rpt-section avoid-break">
+      <div class="sec-header">
+        <div class="sec-num">1</div>
+        <div class="sec-title">PEAS Framework</div>
+      </div>
+
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:18px;line-height:1.75">
+        The PEAS framework characterises an AI agent by its Performance measure, Environment, Actuators, and Sensors.
+        For CampusBot, each component is defined as follows:
+      </p>
+
+      <div class="peas-grid">
+
+        <div class="peas-card P">
+          <div class="peas-card-header">
+            <div class="peas-header-letter">P</div>
+            <div class="peas-header-text">Performance Measure</div>
+          </div>
+          <div class="peas-card-body">
+            <ul class="peas-list">
+              <li>Shortest path length to destination</li>
+              <li>Navigation accuracy — correct destination reached</li>
+              <li>Time efficiency under safety constraints</li>
+              <li>Zero collisions with people or obstacles</li>
+              <li>Visitor satisfaction feedback score</li>
+              <li>Battery energy used per guided tour</li>
+              <li>Number of successful daily navigations</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="peas-card E">
+          <div class="peas-card-header">
+            <div class="peas-header-letter">E</div>
+            <div class="peas-header-text">Environment</div>
+          </div>
+          <div class="peas-card-body">
+            <ul class="peas-list">
+              <li>College campus — outdoor paths + indoor corridors</li>
+              <li>Fixed structures: buildings, walls, fences, ramps</li>
+              <li>Dynamic agents: students, staff, bicycles, vehicles</li>
+              <li>Varying lighting: day/night, indoors/outdoors</li>
+              <li>Weather effects: rain, fog, heat distorting sensors</li>
+              <li>Multi-floor zones with lifts and staircases</li>
+              <li>Events creating temporary obstacles or crowds</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="peas-card A">
+          <div class="peas-card-header">
+            <div class="peas-header-letter">A</div>
+            <div class="peas-header-text">Actuators</div>
+          </div>
+          <div class="peas-card-body">
+            <ul class="peas-list">
+              <li>Differential drive wheels — forward, reverse, turn</li>
+              <li>Touchscreen display — maps, directions, info panels</li>
+              <li>Text-to-speech speaker — spoken navigation prompts</li>
+              <li>LED status indicators — available / busy / charging</li>
+              <li>Gesture arm — physical pointing toward destination</li>
+              <li>Wi-Fi/4G antenna — real-time updates and alerts</li>
+              <li>Emergency brake — immediate stop on critical events</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="peas-card S">
+          <div class="peas-card-header">
+            <div class="peas-header-letter">S</div>
+            <div class="peas-header-text">Sensors</div>
+          </div>
+          <div class="peas-card-body">
+            <ul class="peas-list">
+              <li>360° LiDAR — full-surround point-cloud mapping</li>
+              <li>Stereo RGB cameras — visual recognition + tracking</li>
+              <li>Ultrasonic sensors (front, sides, rear) — proximity</li>
+              <li>IMU — orientation, tilt, and velocity tracking</li>
+              <li>GPS + Indoor Wi-Fi — hybrid precise localisation</li>
+              <li>Infrared sensors — obstacle detection in low light</li>
+              <li>Microphone array — voice command recognition</li>
+              <li>QR scanner — location anchor point calibration</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: ENVIRONMENT CLASSIFICATION ── -->
+    <div class="rpt-section page-break avoid-break">
+        <div class="logo-text">
+          <div class="logo-name">CAMPUS_AI</div>
+          <div class="logo-sub">PATH ASSISTANCE</div>
+        </div>
+
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:18px;line-height:1.75">
+        The campus navigation environment is classified across six fundamental properties of AI environments.
+        Understanding these properties is essential for selecting the correct agent architecture and algorithms.
+      </p>
+
+      <table class="rpt-table">
+        <thead>
+          <tr>
+            <th width="18%">Property</th>
+            <th width="22%">Classification</th>
+            <th>Justification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Observability</td>
+            <td><span class="badge blue">Partially Observable</span></td>
+            <td>Sensors have limited range. Blind spots exist behind buildings and around bends. The robot constructs a partial world model from LiDAR sweeps rather than having full global knowledge.</td>
+          </tr>
+          <tr>
+            <td>Agent Type</td>
+            <td><span class="badge green">Single Agent</span></td>
+            <td>One CampusBot operates per zone. While multiple bots may co-exist on a large campus, each acts independently. Cooperation uses shared map data but not joint decision-making.</td>
+          </tr>
+          <tr>
+            <td>Determinism</td>
+            <td><span class="badge amber">Stochastic</span></td>
+            <td>The same action (e.g., turn left) may produce different outcomes because a crowd of students could appear mid-path, forcing dynamic re-routing. Sensor noise also introduces uncertainty.</td>
+          </tr>
+          <tr>
+            <td>Episodicity</td>
+            <td><span class="badge pink">Sequential</span></td>
+            <td>Each navigation step depends on previous decisions and affects future ones (e.g., turning left to avoid a crowd now determines which intersections are accessible later). History matters.</td>
+          </tr>
+          <tr>
+            <td>Dynamics</td>
+            <td><span class="badge cyan">Dynamic</span></td>
+            <td>The environment changes while the robot is deliberating — people move, vehicles park, event banners block paths, gates open/close. The robot cannot assume a static world between decisions.</td>
+          </tr>
+          <tr>
+            <td>Continuity</td>
+            <td><span class="badge blue">Continuous</span></td>
+            <td>Space, time, and sensor measurements are continuous real-valued quantities. Wheel velocities, GPS coordinates, LiDAR distances, and timestamps are all continuous — not discrete steps.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="font-size:.78rem;color:var(--muted);margin-top:14px;font-style:italic">
+        ↳ Conclusion: CampusBot operates in a <strong>partially observable, single-agent, stochastic, sequential, dynamic, continuous</strong>
+        environment — one of the most challenging classes for AI systems, requiring robust sensor fusion, probabilistic reasoning, and adaptive planning.
+      </p>
+    </div>
+
+    <!-- ── SECTION 3: RATIONALITY ── -->
+    <div class="rpt-section page-break">
+      <div class="sec-header">
+        <div class="sec-num">3</div>
+        <div class="sec-title">Rationality — Shortest &amp; Safest Route</div>
+      </div>
+
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:20px;line-height:1.75">
+        A <strong>rational agent</strong> selects actions that maximise its performance measure given its
+        percepts and built-in knowledge. CampusBot achieves rationality through a layered pipeline combining
+        classical pathfinding, sensor fusion, and real-time safety constraints.
+      </p>
+
+      <!-- 3.1 A* -->
+      <h4 style="font-size:.88rem;font-weight:800;margin-bottom:12px;color:var(--primary)">3.1 A* Pathfinding Algorithm</h4>
+
+      <div class="two-col" style="margin-bottom:20px">
+        <div>
+          <p style="font-size:.8rem;color:var(--muted);line-height:1.75;margin-bottom:10px">
+            CampusBot uses the <strong>A* (A-Star) search algorithm</strong> — the de facto standard for
+            informed graph-based pathfinding. The campus is discretised into a weighted grid graph where
+            each cell represents approximately 1 m² of physical space.
+          </p>
+          <p style="font-size:.8rem;color:var(--muted);line-height:1.75">
+            Obstacle cells (buildings, walls, restricted zones) are marked as impassable.
+            Cells near crowded corridors receive a higher traversal cost to nudge the path toward safer routes.
+          </p>
+        </div>
+        <div>
+          <div class="formula">
+            <span class="k">f</span>(n) = <span class="k">g</span>(n) + <span class="k">h</span>(n)<br/>
+            <br/>
+            <span class="c">// g(n): actual cost from start → n</span><br/>
+            <span class="c">// h(n): heuristic estimate n → goal</span><br/>
+            <span class="c">// f(n): total estimated path cost</span><br/>
+            <br/>
+            <span class="c">// Octile distance heuristic:</span><br/>
+            dx = |n.x − goal.x|<br/>
+            dy = |n.y − goal.y|<br/>
+            h = dx + dy + (√2−2)·min(dx,dy)
+          </div>
+        </div>
+      </div>
+
+      <div class="step-list" style="margin-bottom:24px">
+        <div class="step-item">
+          <div class="step-circle">1</div>
+          <div><strong>Grid Construction:</strong> The campus map is converted into a weighted occupancy grid. Obstacle cells are blocked; corridor cells may have higher weights based on crowd density data.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">2</div>
+          <div><strong>Open List Expansion:</strong> Starting from the robot's current position, A* expands the node with the lowest f(n) score. All 8 neighbours (cardinal + diagonal) are considered.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">3</div>
+          <div><strong>Path Reconstruction:</strong> When the goal node is popped from the open list, the algorithm backtracks through parent pointers to reconstruct the full optimal path.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">4</div>
+          <div><strong>Optimality Guarantee:</strong> The octile distance heuristic is admissible (never overestimates) and consistent, guaranteeing that A* returns the globally optimal cost path.</div>
+        </div>
+      </div>
+
+      <!-- 3.2 Safety Layer -->
+      <h4 style="font-size:.88rem;font-weight:800;margin-bottom:12px;color:var(--primary)">3.2 Multi-Layer Safety Framework</h4>
+
+      <div class="algo-grid">
+        <div class="algo-card">
+          <h4>🛡️ Collision Zone Weighting</h4>
+          <p>Cells near busy corridors, canteen entries, and event zones receive a higher traversal cost during peak hours. A* naturally routes around these zones, preferring quieter, safer paths — even if slightly longer.</p>
+        </div>
+        <div class="algo-card">
+          <h4>📡 Live Obstacle Injection</h4>
+          <p>When LiDAR or ultrasonic sensors detect a new obstacle mid-navigation, the grid is updated instantly and A* is re-run from the current position. The robot seamlessly adopts the new path without stopping.</p>
+        </div>
+        <div class="algo-card">
+          <h4>👤 Pedestrian Trajectory Prediction</h4>
+          <p>A Kalman filter tracks nearby pedestrian positions and velocities. Predicted positions 2–3 seconds ahead are projected as soft obstacles on the grid, letting the robot proactively avoid collisions.</p>
+        </div>
+        <div class="algo-card">
+          <h4>🔋 Adaptive Speed Control</h4>
+          <p>Camera-based density analysis classifies zones as sparse, moderate, or crowded. In crowded zones the robot halves its speed. If any person enters within 0.5 m, the emergency brake system activates instantly.</p>
+        </div>
+      </div>
+
+      <!-- 3.3 Decision Pipeline -->
+      <h4 style="font-size:.88rem;font-weight:800;margin:20px 0 12px;color:var(--primary)">3.3 Sense–Plan–Act Decision Pipeline</h4>
+      <div class="info-box">
+        CampusBot runs a <strong>Sense → Localise → Plan → Act</strong> cycle at approximately 10 Hz on an embedded
+        <strong>NVIDIA Jetson Orin</strong> processor. SLAM (Simultaneous Localisation and Mapping) fuses LiDAR,
+        camera, IMU, and GPS data to maintain a precise real-time position estimate accurate to ±0.1 m.
+        The A* planner then operates on the current occupancy grid to generate the next segment of waypoints,
+        which are converted to wheel velocity commands by a PID controller.
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: INNOVATION ── -->
+    <div class="rpt-section page-break">
+      <div class="sec-header">
+        <div class="sec-num">4</div>
+        <div class="sec-title">Three Innovative Features for Campus Navigation</div>
+      </div>
+
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:20px;line-height:1.75">
+        Beyond standard path-following, the following three innovations transform CampusBot from a
+        basic navigation tool into an intelligent, adaptive campus companion.
+      </p>
+
+      <div class="inn-cards">
+
+        <!-- Innovation 1 -->
+        <div class="inn-card avoid-break">
+          <div class="inn-card-header">
+            <div class="inn-card-num">1</div>
+            <div>
+              <div class="inn-card-title">🌐 Multilingual AR Guidance Overlay</div>
+            </div>
+          </div>
+          <div class="inn-card-body">
+            <p>
+              CampusBot connects to a companion mobile application that uses the smartphone camera to
+              overlay <strong>real-time Augmented Reality directional arrows</strong> onto the live campus view.
+              The system detects the visitor's preferred language through voice input using Google's Speech-to-Text API
+              and delivers all instructions — spoken and visual — in that language. This eliminates
+              communication barriers for international students, foreign delegates, and non-local visitors.
+            </p>
+            <ul>
+              <li>Real-time AR arrows overlaid via ARCore/ARKit companion app on iOS and Android</li>
+              <li>Automatic language detection using NLP voice processing — supports 40+ languages including Tamil, Hindi, French, Arabic, and Mandarin</li>
+              <li>Offline capability with pre-downloaded campus map for no-signal zones</li>
+              <li>Accessibility mode: high-contrast AR arrows and audio descriptions for visually impaired users</li>
+              <li>QR code anchors placed at key intersections for precision AR alignment</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Innovation 2 -->
+        <div class="inn-card avoid-break">
+          <div class="inn-card-header">
+            <div class="inn-card-num">2</div>
+            <div>
+              <div class="inn-card-title">🧠 Emotion-Aware Crowd Intelligence System</div>
+            </div>
+          </div>
+          <div class="inn-card-body">
+            <p>
+              Using onboard computer vision (MobileNet-V3 deployed on the Jetson), CampusBot analyses
+              <strong>real-time crowd density heatmaps</strong> and estimates pedestrian stress levels from
+              micro-expression cues. During high-stress periods (examination weeks, admission days, convocation),
+              the robot proactively recommends quieter alternate routes and delivers context-sensitive
+              motivational audio messages — transforming it from a navigation device into a campus
+              <strong>wellness companion</strong>.
+            </p>
+            <ul>
+              <li>CNN-based crowd density heatmap regenerated every 2 seconds from camera feeds</li>
+              <li>Facial expression classification (neutral, stressed, confused, happy) using lightweight on-device model</li>
+              <li>Context-aware speech: "Exams today? I know a quieter shortcut — follow me!" or "Admission day is busy — let me take you the safe way"</li>
+              <li>Admin dashboard: live crowd heatmaps and flow analytics for campus management decisions</li>
+              <li>Privacy-preserving: all face analysis runs on-device; no images are stored or transmitted</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Innovation 3 -->
+        <div class="inn-card avoid-break">
+          <div class="inn-card-header">
+            <div class="inn-card-num">3</div>
+            <div>
+              <div class="inn-card-title">🔋 Self-Learning Route Optimisation via Reinforcement Learning</div>
+            </div>
+          </div>
+          <div class="inn-card-body">
+            <p>
+              CampusBot implements a <strong>Q-Learning Reinforcement Learning</strong> agent layered on top of
+              A* that learns from thousands of real navigation sessions. Over time it discovers
+              <em>"social shortcuts"</em> — unconventional paths that are consistently faster due to
+              real foot traffic patterns (e.g., a diagonal shortcut through the garden that A* ignores
+              because it has equal cost to the main path, but is consistently 40 seconds faster in practice).
+              The model is updated nightly via OTA (Over-The-Air) push and improves continuously.
+            </p>
+            <ul>
+              <li>Q-table trained on navigation session logs: state = (grid cell, time of day, crowd density), reward = −time − collisions</li>
+              <li>Discovers time-of-day optimal paths (e.g., avoids main canteen path between 12:30–2:00 PM automatically)</li>
+              <li>Federated learning: all campus bots share learned Q-tables nightly, so every bot benefits from every other bot's experience</li>
+              <li>Nightly OTA model updates via campus Wi-Fi — the system gets smarter every single day without human intervention</li>
+              <li>Safety constraint: RL cannot override safety layers — learned shortcuts are only adopted if they pass the obstacle-free and pedestrian-prediction checks</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Innovation 4 -->
+        <div class="inn-card avoid-break">
+          <div class="inn-card-header">
+            <div class="inn-card-num">4</div>
+            <div>
+              <div class="inn-card-title">♿ Accessible Routing Mode</div>
+            </div>
+          </div>
+          <div class="inn-card-body">
+            <p>
+              A specialised pathfinding mode designed explicitly for differently-abled visitors. When activated, 
+              CampusBot dynamically filters its graph to strictly prioritize ramps, elevators, and flat terrain, 
+              ensuring a 100% accessible and safe journey without any staircases or steep inclines.
+            </p>
+            <ul>
+              <li>Graph weights updated to penalise or completely block non-accessible edges</li>
+              <li>Integrates with smart elevator APIs to summon lifts ahead of time</li>
+              <li>Maintains a wider turning radius to safely guide wheelchairs</li>
+              <li>Voice commands optimized for hearing-impaired users via the companion app</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Innovation 5 -->
+        <div class="inn-card avoid-break">
+          <div class="inn-card-header">
+            <div class="inn-card-num">5</div>
+            <div>
+              <div class="inn-card-title">🔍 AI Lost &amp; Found Spotter</div>
+            </div>
+          </div>
+          <div class="inn-card-body">
+            <p>
+              Operating passively while the robot navigates the campus, its computer vision subsystem continuously scans 
+              the ground for common misplaced items such as ID cards, keys, wallets, and bags. Upon detection, it logs 
+              the GPS coordinates and sends an automated alert to campus security.
+            </p>
+            <ul>
+              <li>Real-time object detection using a lightweight YOLOv8 model running on the edge</li>
+              <li>Automated alerts sent directly to the campus security dashboard with an image</li>
+              <li>Protects student privacy by actively blurring any human faces in the captured frames</li>
+              <li>Reduces campus lost-and-found administrative overhead significantly</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: CONCLUSION ── -->
+    <div class="rpt-section">
+      <div class="sec-header">
+        <div class="sec-num">5</div>
+        <div class="sec-title">Conclusion</div>
+      </div>
+      <p style="font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:20px">
+        CampusBot represents a comprehensive, well-engineered solution to the challenge of intelligent campus navigation.
+        By grounding its design in the PEAS framework, the system is well-specified as a rational agent operating in
+        a complex, dynamic, and partially observable environment. The A* algorithm, enhanced with a multi-layer safety
+        framework, Kalman filter pedestrian prediction, and a real-time SLAM-based localisation system, ensures that
+        the robot always finds the shortest safe route — adapting dynamically to changes in the environment.
+      </p>
+      <p style="font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:24px">
+        The three innovative features — Multilingual AR Guidance, Emotion-Aware Crowd Intelligence, and Self-Learning
+        RL Route Optimisation — elevate CampusBot beyond any existing campus guide robot, addressing accessibility,
+        human well-being, and continuous improvement simultaneously. Together, these innovations demonstrate the
+        transformative potential of applied AI in real-world, human-centric environments.
+      </p>
+      <div class="conclusion-box">
+        <h3>🤖 CAMPUS_AI</h3>
+        <p>
+          Combining A* pathfinding · SLAM localisation · Sensor fusion · Reinforcement learning<br/>
+          to deliver the most intelligent campus navigation experience ever designed.
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /report-body -->
+
+</div><!-- /paper -->
+
+</body>
+</html>
